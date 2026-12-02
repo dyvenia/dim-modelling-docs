@@ -33,10 +33,10 @@ surrogate key.
 
 | Column | Type | Role | Notes |
 |---|---|---|---|
-| `standard_cost_sk` | BIGINT | surrogate PK | one row per plant + material + cost version |
+| `standard_cost_sk` | VARCHAR | surrogate PK | one row per plant + material + cost version |
 | `plant_id` | VARCHAR | natural key | ERP plant / costing location |
 | `material_number` | VARCHAR | natural key | ERP material (≈ product) |
-| `cost_durable_key` | BIGINT | durable key | stable per (plant, material) across all versions |
+| `cost_durable_key` | VARCHAR | durable key | stable per (plant, material) across all versions |
 | `cost_effective_from` | DATE | natural key · validity | inclusive start of this cost version |
 | `cost_effective_to` | DATE | validity | exclusive end; `9999-12-31` while current |
 | `is_current` | BOOLEAN | validity | flag for the active version |

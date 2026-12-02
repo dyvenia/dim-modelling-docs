@@ -48,7 +48,7 @@ Build the concatenation once, in a CTE, instead of repeating the expression. Tha
 
 The dimension owns the key. It is generated once, when the dimension row is built, and a fact never rebuilds it: the fact resolves the dimension row on the natural-key columns and takes the `_sk` from there, so key generation lives in exactly one model. That is the dimensional modelling principle, and it holds whatever the key is made of.
 
-How the key is made is our own convention. Kimball's canonical recommendation is a sequentially assigned integer; we hash the natural key instead, because it needs no central sequence generator and it is reproducible. Hashing does not mathematically guarantee uniqueness, so what the convention actually buys is determinism: the dimension produces the same key on every rebuild, and the foreign keys already written into facts stay valid.
+How the key is made is our own convention, set in [Key Generation](https://dimensional-modelling.dyvenia.com/conventions/key-generation.html): we hash the natural key, because it needs no central sequence generator and it is reproducible. Hashing does not mathematically guarantee uniqueness, so what the convention actually buys is determinism: the dimension produces the same key on every rebuild, and the foreign keys already written into facts stay valid.
 
 ## Where Composite Keys Appear
 
@@ -76,7 +76,7 @@ Where a load does want one, it is built from the same tuple:
 
 ```sql
 SELECT
-    HASH(invoice_number || '|' || invoice_line_number) as invoice_line_sk,
+    HASH(invoice_number, invoice_line_number) as invoice_line_sk,
     invoice_number,
     invoice_line_number,
     plant_id,
@@ -94,7 +94,7 @@ One case does rule out trusting a single column: a transaction number that is **
 When two source systems can issue the same code for different entities, the source becomes part of the key:
 
 ```text
-customer_sk = HASH(source_system || '|' || customer_number)
+customer_sk = HASH(source_system, customer_number)
 ```
 
 Omitting `source_system` is the most common way to have unrelated source records resolve to the same key once a second source is onboarded. Nothing is wrong with the hash in that case: two different entities were handed identical input, so they correctly produce identical output. Kimball treats this as a first-class ETL responsibility, to be caught during key lookup rather than discovered downstream.
