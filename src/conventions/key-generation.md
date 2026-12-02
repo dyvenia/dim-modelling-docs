@@ -36,6 +36,8 @@ The input to the hash is whatever makes one row of the table unique — its
 - **SCD Type 2 dimension:** hash the natural key **and** a **version identifier**
   (e.g. `valid_from`), so each version gets its own key. The natural key alone
   would give all versions the same key.
+- **Durable key:** hash the natural key **without** the version identifier, so
+  every version of the entity shares the same durable key.
 - **Fact (optional):** a fact does not require its own surrogate key. If one is
   needed, for example for incremental loads or updates, hash the fact's grain
   (e.g. document number and line number). The foreign keys to dimensions are
@@ -47,6 +49,7 @@ The input to the hash is whatever makes one row of the table unique — its
 ```text
 customer_sk     = HASH(customer_id)                     -- no history
 company_sk      = HASH(company_code, valid_from)        -- SCD Type 2, one key per version
+company_durable_key = HASH(company_code)                -- durable key, same for every version
 invoice_line_sk = HASH(invoice_number, line_number)     -- fact's own key (optional)
 ```
 

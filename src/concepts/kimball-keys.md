@@ -42,9 +42,11 @@ constant for the lifetime of the entity.
 - Use it to group all historical versions of the same entity.
 - Survives source-system migrations and natural-key reformatting.
 - Sometimes called a *persistent* or *supernatural* key.
+- A deterministic hash of the natural key alone, without the version date; see
+  [Key Generation](../conventions/key-generation.md).
 
 ```text
-customer_durable_key = 90231   -- one value for CUST-00417 across all versions
+customer_durable_key = "9b1d4e..."   -- one value for CUST-00417 across all versions
 ```
 
 ## Surrogate key
@@ -132,7 +134,7 @@ erDiagram
     dim_customer ||--o{ fact_sales : "customer_sk"
     dim_customer {
         varchar customer_sk PK "surrogate key"
-        bigint customer_durable_key "durable key"
+        varchar customer_durable_key "durable key"
         string customer_id "natural key"
         string customer_name "attribute"
         date valid_from_to "SCD2 validity + is_current"
